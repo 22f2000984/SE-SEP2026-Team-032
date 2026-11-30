@@ -8,7 +8,8 @@ services:
     plan: free
     rootDir: Milestone 3/backend
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn --workers 1 --bind 0.0.0.0:$PORT "app:create_app()"
+    # 8 threads: the server can work on 8 requests at the same time instead of making them wait in a queue
+    startCommand: gunicorn --workers 1 --threads 8 --bind 0.0.0.0:$PORT "app:create_app()"
     healthCheckPath: /api/health
     envVars:
       - key: SECRET_KEY

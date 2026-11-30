@@ -1,7 +1,7 @@
 """Numbers for the admin dashboard (US-C07). Everything is counted from the tables; nothing is stored separately."""
 from models import Feedback, MentorProfile
 from services.checkins import active_check_ins
-from services.matching import places_max, places_used
+from services.matching import open_match_pairs, places_max, places_used
 
 
 def percent(part, whole):
@@ -70,8 +70,9 @@ def capacity_summary():
     rows = []
     total_used = 0
     total_places = 0
+    pairs = open_match_pairs()
     for mentor in MentorProfile.query.filter_by(profile_status="verified").all():
-        used = places_used(mentor.id)
+        used = places_used(mentor.id, pairs)
         maximum = places_max(mentor)
         rows.append({"mentor_id": mentor.id, "mentor_name": mentor.user.full_name, "used": used, "max": maximum})
         total_used += used

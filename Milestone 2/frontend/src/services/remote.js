@@ -9,6 +9,10 @@ import { smartScore } from './smartMatch';
 /* user id -> profile id, needed because the admin APIs use profile ids */
 const profileId = { student: {}, mentor: {} };
 let lastSync = 0;
+/* Moving between pages re-reads the data only when it is older than this. Your own changes always re-read it. */
+const FRESH_FOR = 20000; // 20 seconds
+/* Smart Match answers are kept for a short while: asking again means more database work and another AI call. */
+const smartCache = new Map();
 
 const utc = text => (text ? text + 'Z' : null); // the backend sends UTC times without a Z
 const defined = obj => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
@@ -118,7 +122,8 @@ const LOADERS = { admin: loadAdmin, student: loadStudent, mentor: loadMentor };
 
 export async function syncDb(force = false) {
   const me = session.value;
-  if (!me || (!force && Date.now() - lastSync < 1500)) return;
+  if (!me || (!force && Date.now() - lastSync < FRESH_FOR)) return;
+  if (force) smartCache.clear(); // something changed (or someone logged in)
   const next = await LOADERS[me.role](me);
   if (me.role === 'admin') {
     next.matches.forEach(m => { // the Smart Match score is the offline stand-in until the AI agent exists (Sprint 2)
@@ -180,13 +185,18 @@ export const markReviewed = (id, note) => change(() => api('PATCH', `/api/admin/
 /* Smart Match for one waiting student (user id). Returns { recs, source } or { error }.
    recs use the page's names: mentorId is the mentor's user id, total is the score out of 100. */
 export async function smartRecommendations(studentUserId, limit) {
+  const path = `/api/admin/students/${profileId.student[studentUserId]}/smart-recommendations?limit=${limit}`;
+  const kept = smartCache.get(path);
+  if (kept && Date.now() - kept.at < FRESH_FOR) return kept.answer;
   try {
-    const data = await api('GET', `/api/admin/students/${profileId.student[studentUserId]}/smart-recommendations?limit=${limit}`);
+    const data = await api('GET', path);
     const userOfMentor = Object.fromEntries(Object.entries(profileId.mentor).map(([user, profile]) => [profile, Number(user)]));
     const recs = data.recommendations.map(r => ({
       mentorId: userOfMentor[r.mentor_id], total: r.score, ruleTotal: r.rule_score, reason: r.reasons.join('; '), source: r.source
     }));
-    return { recs, source: data.source };
+    const answer = { recs, source: data.source };
+    smartCache.set(path, { at: Date.now(), answer });
+    return answer;
   } catch (e) {
     if (e instanceof ApiError) return { error: e.message };
     throw e;

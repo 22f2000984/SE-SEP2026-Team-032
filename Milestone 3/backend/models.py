@@ -25,6 +25,11 @@ def names_of(topics):
     return names
 
 
+# About "lazy": by default SQLAlchemy asks the database again for every related row, one trip at a time.
+# That is slow when the database is far away. So we tell it to fetch related rows early:
+#   lazy="joined"    fetch the one related row in the same query
+#   lazy="selectin"  fetch the related lists for all rows with one extra query
+
 # Many-to-many links between profiles and topics
 student_topic = db.Table(
     "student_topic",
@@ -73,8 +78,8 @@ class StudentProfile(db.Model):
     looking_for_mentor = db.Column(db.Boolean, default=True, nullable=False)  # False: the admin does not propose mentors now
     updated_at = db.Column(db.DateTime, default=now, onupdate=now)
 
-    user = db.relationship("User")
-    topics = db.relationship("Topic", secondary=student_topic)
+    user = db.relationship("User", lazy="joined")
+    topics = db.relationship("Topic", secondary=student_topic, lazy="selectin")
 
     def quiz_levels(self):
         """A dictionary such as {"Data Science": "beginner"} from the quiz results."""
@@ -107,9 +112,9 @@ class MentorProfile(db.Model):
     max_students = db.Column(db.Integer, default=DEFAULT_CAPACITY)
     updated_at = db.Column(db.DateTime, default=now, onupdate=now)
 
-    user = db.relationship("User")
-    topics = db.relationship("Topic", secondary=mentor_topic)
-    slots = db.relationship("AvailabilitySlot", cascade="all, delete-orphan")
+    user = db.relationship("User", lazy="joined")
+    topics = db.relationship("Topic", secondary=mentor_topic, lazy="selectin")
+    slots = db.relationship("AvailabilitySlot", cascade="all, delete-orphan", lazy="selectin")
 
     @property  # lets us write mentor.profile_complete without brackets
     def profile_complete(self):
@@ -170,9 +175,9 @@ class Match(db.Model):
     student_responded_at = db.Column(db.DateTime)
     confirmed_at = db.Column(db.DateTime)
 
-    student = db.relationship("StudentProfile")
-    mentor = db.relationship("MentorProfile")
-    log = db.relationship("MatchStatusLog", order_by="MatchStatusLog.id")
+    student = db.relationship("StudentProfile", lazy="joined")
+    mentor = db.relationship("MentorProfile", lazy="joined")
+    log = db.relationship("MatchStatusLog", order_by="MatchStatusLog.id", lazy="selectin")
 
     def log_list(self):
         entries = []
@@ -201,7 +206,7 @@ class MatchStatusLog(db.Model):
     changed_by = db.Column(db.Integer, db.ForeignKey("user.id"))
     changed_at = db.Column(db.DateTime, default=now)
 
-    changer = db.relationship("User")
+    changer = db.relationship("User", lazy="joined")
 
     def to_dict(self):
         old_status = self.old_status
@@ -237,8 +242,8 @@ class Feedback(db.Model):
     comments = db.Column(db.Text, default="")
     created_at = db.Column(db.DateTime, default=now)
 
-    match = db.relationship("Match")
-    author = db.relationship("User")
+    match = db.relationship("Match", lazy="joined")
+    author = db.relationship("User", lazy="joined")
 
     def to_dict(self):
         return {
@@ -260,8 +265,8 @@ class Concern(db.Model):
     created_at = db.Column(db.DateTime, default=now)
     resolved_at = db.Column(db.DateTime)
 
-    match = db.relationship("Match")
-    author = db.relationship("User")
+    match = db.relationship("Match", lazy="joined")
+    author = db.relationship("User", lazy="joined")
 
     def to_dict(self):
         return {
@@ -291,8 +296,8 @@ class CheckIn(db.Model):
     review_source = db.Column(db.String(20))    # rules | ai
     admin_note = db.Column(db.Text, default="")
 
-    match = db.relationship("Match")
-    user = db.relationship("User")
+    match = db.relationship("Match", lazy="joined")
+    user = db.relationship("User", lazy="joined")
 
     def state(self, at=None):
         """submitted, upcoming, due or overdue, at the time "at" (the time now if not given)."""
@@ -351,7 +356,8 @@ class QuizResult(db.Model):
     level = db.Column(db.String(20), nullable=False)  # beginner | intermediate | advanced
     taken_at = db.Column(db.DateTime, default=now)
 
-    student = db.relationship("StudentProfile", backref="quiz_results")
+    # backref adds student.quiz_results; lazy="selectin" fetches them together with the students
+    student = db.relationship("StudentProfile", backref=db.backref("quiz_results", lazy="selectin"))
 
     def to_dict(self):
         return {"topic": self.topic, "score": self.score, "level": self.level, "taken_at": to_text(self.taken_at)}

@@ -49,6 +49,8 @@ Students must register with an IITM email; mentors can use any email.
 4. Set `CORS_ORIGINS` to your Vercel address.
 
 The free service sleeps after about 15 minutes without requests, so the first request can take a minute.
+The workflow `.github/workflows/keep-awake.yml` calls it every 10 minutes to avoid most of these waits.
+For speed, create the Render service and the Supabase project in the same region, and check that the start command contains `--threads 8`.
 With `DATABASE_URL` set, the data is kept in Supabase and survives restarts.
 
 ## 4. Frontend on Vercel

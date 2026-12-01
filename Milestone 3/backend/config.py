@@ -20,6 +20,12 @@ def database_url():
         rest_of_url = url[len(old_start):]  # everything after "postgres://"
         url = "postgresql://" + rest_of_url
 
+    # Say which library talks to the database: psycopg2 (it is in requirements.txt).
+    plain_start = "postgresql://"
+    if url.startswith(plain_start):
+        rest_of_url = url[len(plain_start):]
+        url = "postgresql+psycopg2://" + rest_of_url
+
     # Ask for an encrypted (SSL) connection, unless the address already says something about it.
     if url.startswith("postgresql") and "sslmode" not in url:
         if "?" in url:
@@ -27,6 +33,19 @@ def database_url():
         else:
             url = url + "?sslmode=require"  # this is the first option
     return url
+
+
+def database_options(url):
+    """How connections to the database are kept."""
+    if not url.startswith("postgresql"):
+        return {}  # the local SQLite file needs nothing special
+    return {
+        # Opening a connection to a far-away database is slow, so keep up to 8 open and use them again.
+        "pool_size": 8,
+        "max_overflow": 2,
+        # Replace a connection after 5 minutes, before the server closes it.
+        "pool_recycle": 300,
+    }
 
 
 class Config:
@@ -37,7 +56,7 @@ class Config:
     # Password of the admin account created on the first start. Set your own on the live site.
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
     SQLALCHEMY_DATABASE_URI = database_url()
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}  # reconnect if the database closed an idle connection
+    SQLALCHEMY_ENGINE_OPTIONS = database_options(SQLALCHEMY_DATABASE_URI)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     TOKEN_HOURS = 8
     PASSWORD_HASH_METHOD = "pbkdf2:sha256"
@@ -66,3 +85,4 @@ class TestConfig(Config):
     ADMIN_PASSWORD = ""   # the tests use the default admin password
     LOAD_DEMO_DATA = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+    SQLALCHEMY_ENGINE_OPTIONS = {}

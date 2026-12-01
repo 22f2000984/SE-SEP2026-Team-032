@@ -24,16 +24,22 @@ const liveRows = ref([]);
 const source = ref('');
 const loadError = ref('');
 
+const loading = ref(false);
+
+/* All waiting students are asked about at the same time, not one after the other. */
 async function loadLive() {
-  const rowsNow = [];
+  loading.value = true;
   loadError.value = '';
-  for (const student of waitingStudents(db)) {
-    const answer = await smartRecommendations(student.id, props.perStudent);
-    if (answer.error) { loadError.value = answer.error; continue; }
+  const students = waitingStudents(db);
+  const answers = await Promise.all(students.map(s => smartRecommendations(s.id, props.perStudent)));
+  const rowsNow = [];
+  answers.forEach((answer, i) => {
+    if (answer.error) { loadError.value = answer.error; return; }
     source.value = answer.source;
-    rowsNow.push({ student, recs: answer.recs });
-  }
+    rowsNow.push({ student: students[i], recs: answer.recs });
+  });
   liveRows.value = rowsNow;
+  loading.value = false;
 }
 if (API_ON) watch(() => waitingStudents(db).map(s => s.id).join(','), loadLive, { immediate: true });
 
@@ -50,7 +56,8 @@ async function propose(studentId, mentorId) {
 <template>
   <p v-if="API_ON && source" class="muted">Scored by {{ source === 'ai' ? 'the AI agent (OpenAI)' : 'simple rules (the AI is not switched on or did not answer)' }}.</p>
   <p v-if="loadError" class="err" role="alert">{{ loadError }}</p>
-  <p v-if="!rows.length" class="muted">Every student has an open match.</p>
+  <p v-if="loading" class="muted">Working out the recommendations…</p>
+  <p v-else-if="!rows.length" class="muted">Every student has an open match.</p>
   <div v-else class="table-wrap">
     <table>
       <thead><tr><th>Waiting student</th><th>Recommended mentor</th><th>Smart Match score</th><th v-if="!compact">Why</th><th></th></tr></thead>

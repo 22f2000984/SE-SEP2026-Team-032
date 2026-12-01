@@ -6,7 +6,7 @@ import re
 from constants import SMART_MAX_KEYWORDS, SMART_RULE_WEIGHT, SMART_TEXT_WEIGHT
 from models import MentorProfile, names_of
 from services.ai import ask_json
-from services.matching import eligibility_error, get_score, score_pair
+from services.matching import eligibility_error, get_score, open_match_pairs, score_pair
 
 # Very common words. They say nothing about what a person needs, so we ignore them.
 # split() cuts the long text at every space and gives a list of words.
@@ -138,17 +138,17 @@ def level_reasons(student):
     return ["Student level (quiz): " + ", ".join(lines)]
 
 
-def eligible_mentors(student):
+def eligible_mentors(student, pairs):
     mentors = []
     for mentor in MentorProfile.query.all():
-        if eligibility_error(student, mentor) is None:
+        if eligibility_error(student, mentor, pairs) is None:
             mentors.append(mentor)
     return mentors
 
 
-def score_one_mentor(student, mentor, fits):
+def score_one_mentor(student, mentor, fits, pairs):
     """Builds the result for one mentor. Uses the AI's fit if we have it, else our own."""
-    rule = score_pair(student, mentor)
+    rule = score_pair(student, mentor, pairs)
 
     if mentor.id in fits:
         fit = fits[mentor.id]["fit"]
@@ -168,7 +168,8 @@ def score_one_mentor(student, mentor, fits):
 
 def smart_recommend(student, limit=3):
     """Returns two things: the best mentors, and 'ai' or 'rules' to say what scored them."""
-    mentors = eligible_mentors(student)
+    pairs = open_match_pairs()
+    mentors = eligible_mentors(student, pairs)
 
     fits = {}
     if len(mentors) > 0:  # no need to ask the AI about nobody
@@ -176,7 +177,7 @@ def smart_recommend(student, limit=3):
 
     results = []
     for mentor in mentors:
-        results.append(score_one_mentor(student, mentor, fits))
+        results.append(score_one_mentor(student, mentor, fits, pairs))
 
     overall_source = "rules"
     for result in results:

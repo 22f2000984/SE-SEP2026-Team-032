@@ -21,8 +21,8 @@ def documented_operations(spec):
 def real_operations(app):
     found = set()
     for rule in app.url_map.iter_rules():
-        if rule.endpoint == "static":
-            continue
+        if rule.endpoint == "static" or rule.endpoint.startswith("docs."):
+            continue  # the documentation page itself is not part of the API
         path = re.sub(r"<(?:int:)?(\w+)>", r"{\1}", rule.rule)
         for method in rule.methods - {"HEAD", "OPTIONS"}:
             found.add((method, path))

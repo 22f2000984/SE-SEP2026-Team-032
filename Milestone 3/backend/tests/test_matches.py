@@ -92,3 +92,17 @@ def test_overview_counts_matches_and_waiting_students(client, admin_token):
     body = check(client, "GET", "/api/admin/overview", 200, "The overview after one match is proposed", token=admin_token, role="admin")
     assert body["matches"]["proposed"] == 1
     assert body["students_waiting_for_match"] == 1
+
+
+def test_proposing_a_match_emails_both_people(client, admin_token):
+    """The mentor and the student each get an email (saved in the email log) when the admin proposes the match."""
+    student_token, student_id = make_student(client)
+    mentor_token, mentor_id = make_mentor(client, admin_token)
+    check(client, "POST", "/api/admin/matches", 201, "Proposing a match emails the student and the mentor",
+          {"student_id": student_id, "mentor_id": mentor_id}, admin_token, "admin")
+    emails = client.get("/api/admin/emails", headers=auth(admin_token)).get_json()["emails"]
+    sent_to = sorted([email["to_email"] for email in emails])
+    assert sent_to == ["asha@ds.study.iitm.ac.in", "meera@mentor.test"]
+    student_email = [email for email in emails if email["to_email"] == "asha@ds.study.iitm.ac.in"][0]
+    assert "Saturday 18:00-20:00" in student_email["body"]  # the student is told the mentor's slots
+    assert "meera@mentor.test" not in student_email["body"]  # but not the mentor's email address

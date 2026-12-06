@@ -82,8 +82,7 @@ def keyword_fit(student, mentor):
 
 def student_for_ai(student):
     """Only what the AI needs to know. No name or email is sent."""
-    return {"needs": student.needs_text, "goals": student.career_goals, "topics": names_of(student.topics),
-            "levels": student.quiz_levels()}
+    return {"needs": student.needs_text, "goals": student.career_goals, "topics": names_of(student.topics)}
 
 
 def mentor_for_ai(mentor):
@@ -128,16 +127,6 @@ def ai_fits(student, mentors):
 
 # ---------------- Part 3: putting it together ----------------
 
-def level_reasons(student):
-    """A list with one line about the student's quiz levels, or an empty list."""
-    lines = []
-    for topic, level in student.quiz_levels().items():  # items() gives each key with its value
-        lines.append(f"{topic}: {level}")
-    if len(lines) == 0:
-        return []
-    return ["Student level (quiz): " + ", ".join(lines)]
-
-
 def eligible_mentors(student, pairs):
     mentors = []
     for mentor in MentorProfile.query.all():
@@ -161,7 +150,7 @@ def score_one_mentor(student, mentor, fits, pairs):
     # 60 parts text fit and 40 parts rule score, out of 100
     total = round((SMART_TEXT_WEIGHT * fit + SMART_RULE_WEIGHT * rule["total"]) / 100)
 
-    reasons = [reason] + rule["reasons"] + level_reasons(student)  # + joins lists
+    reasons = [reason] + rule["reasons"]  # + joins lists
     return {"mentor_id": mentor.id, "mentor_name": mentor.user.full_name, "score": total, "text_fit": fit,
             "rule_score": rule["total"], "source": source, "reasons": reasons}
 

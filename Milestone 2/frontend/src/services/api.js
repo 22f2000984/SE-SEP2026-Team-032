@@ -1,5 +1,7 @@
 /* Talks to the backend. Set VITE_API_URL (for example http://localhost:5001) to turn the backend on.
    Without it the app keeps using the sample data in the browser, exactly as before. */
+import { workFinished, workStarted } from '../composables/useBusy';
+
 const BASE = String(import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 export const API_ON = BASE !== '';
 
@@ -22,8 +24,18 @@ export class ApiError extends Error {
   }
 }
 
-/* One call to the backend. Returns the JSON, or throws an ApiError whose message is the backend's {"error": "..."} text. */
+/* One call to the backend. Returns the JSON, or throws an ApiError whose message is the backend's {"error": "..."} text.
+   While it runs, the page shows "Working..." (useBusy.js). */
 export async function api(method, path, body) {
+  workStarted();
+  try {
+    return await callServer(method, path, body);
+  } finally {
+    workFinished(); // runs after success and after an error
+  }
+}
+
+async function callServer(method, path, body) {
   const headers = {};
   const token = getToken();
   if (token) headers.Authorization = 'Bearer ' + token;

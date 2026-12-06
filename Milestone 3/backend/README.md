@@ -59,11 +59,11 @@ Python ideas you will meet:
 | `auth_utils.py` | Passwords, login tokens, `login_required` and `role_required` |
 | `validators.py` | Input checks that return an error message or `None` |
 | `responses.py` | The one error format `{"error": "message"}` |
-| `routes/` | One file per area: `auth`, `profiles`, `admin`, `matches`, `feedback`, `checkins`, `notifications`, `quiz`, `jobs` (thin: read input, call a function, return JSON) |
+| `routes/` | One file per area: `auth`, `profiles`, `admin`, `matches`, `feedback`, `checkins`, `notifications`, `jobs` (thin: read input, call a function, return JSON) |
 | `services/` | The logic: `matching`, `profiles`, `match_flow`, `notifications` |
 | | `checkins`, `pulse_review`, `reminders` (Mentorship Pulse) |
 | | `my_matches` (what a student or mentor may see) |
-| | `smart_match`, `ai` (OpenAI), `emailer` (Brevo), `quiz`, `readiness`, `analytics` |
+| | `smart_match`, `ai` (OpenAI), `emailer` (Brevo), `readiness`, `analytics` |
 | `seed.py` | Topics and the admin account, and optional sample people (`LOAD_DEMO_DATA=1`) |
 | `swagger.yaml` | The API description with user-story mapping and errors |
 | `tests/` | pytest tests |

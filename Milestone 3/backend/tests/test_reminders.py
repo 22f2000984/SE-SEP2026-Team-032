@@ -41,7 +41,7 @@ def test_email_is_sent_through_brevo_when_configured(client, admin_token, monkey
     monkeypatch.setattr("services.emailer.post_to_brevo", lambda user, subject, body: True)
     active_match(client, admin_token)
     emails = client.get("/api/admin/emails", headers=auth(admin_token)).get_json()["emails"]
-    assert [e["status"] for e in emails] == ["sent", "sent"]
+    assert [e["status"] for e in emails] == ["sent", "sent", "sent", "sent"]  # proposal (2) and confirmation (2)
 
 
 def test_failed_email_is_logged_as_failed(client, admin_token, monkeypatch):

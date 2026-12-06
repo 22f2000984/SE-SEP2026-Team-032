@@ -509,7 +509,8 @@ paths:
       summary: The admin proposes a match
       description: |
         Creates a match with status `proposed`, saves the score and the reasons, writes the first status log
-        and notifies the mentor and the student. Refused with 409 when the mentor is not verified, has no free
+        and sends an email (and an in-app notification) to the mentor and to the student. The student's email lists the
+        mentor's availability slots. Refused with 409 when the mentor is not verified, has no free
         place, or the student already has a proposed or active match.
       x-user-stories: [US-C02]
       security: [{ bearerAuth: [] }]

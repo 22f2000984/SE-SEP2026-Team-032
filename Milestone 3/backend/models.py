@@ -81,13 +81,6 @@ class StudentProfile(db.Model):
     user = db.relationship("User", lazy="joined")
     topics = db.relationship("Topic", secondary=student_topic, lazy="selectin")
 
-    def quiz_levels(self):
-        """A dictionary such as {"Data Science": "beginner"} from the quiz results."""
-        levels = {}
-        for result in self.quiz_results:
-            levels[result.topic] = result.level
-        return levels
-
     def to_dict(self):
         return {
             "student_id": self.id, "user_id": self.user_id, "full_name": self.user.full_name, "email": self.user.email,
@@ -96,7 +89,6 @@ class StudentProfile(db.Model):
             "expected_duration": self.expected_duration, "preferences": self.preferences,
             "availability_note": self.availability_note, "topics": names_of(self.topics),
             "looking_for_mentor": self.looking_for_mentor, "updated_at": to_text(self.updated_at),
-            "levels": self.quiz_levels(),
         }
 
 
@@ -343,21 +335,3 @@ class EmailLog(db.Model):
     def to_dict(self):
         return {"email_id": self.id, "to_email": self.to_email, "subject": self.subject, "body": self.body,
                 "status": self.status, "created_at": to_text(self.created_at)}
-
-
-class QuizResult(db.Model):
-    """The level a student reached in the quiz for one topic."""
-    __tablename__ = "quiz_result"
-    __table_args__ = (db.UniqueConstraint("student_id", "topic"),)
-    id = db.Column(db.Integer, primary_key=True)
-    student_id = db.Column(db.Integer, db.ForeignKey("student_profile.id"), nullable=False)
-    topic = db.Column(db.String(60), nullable=False)
-    score = db.Column(db.Integer, nullable=False)
-    level = db.Column(db.String(20), nullable=False)  # beginner | intermediate | advanced
-    taken_at = db.Column(db.DateTime, default=now)
-
-    # backref adds student.quiz_results; lazy="selectin" fetches them together with the students
-    student = db.relationship("StudentProfile", backref=db.backref("quiz_results", lazy="selectin"))
-
-    def to_dict(self):
-        return {"topic": self.topic, "score": self.score, "level": self.level, "taken_at": to_text(self.taken_at)}

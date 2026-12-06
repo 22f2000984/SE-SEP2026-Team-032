@@ -28,7 +28,7 @@ def test_check_ins_are_created_when_a_match_becomes_active(client, admin_token):
 def test_both_people_get_each_others_email_when_active(client, admin_token):
     active_match(client, admin_token)
     body = check(client, "GET", "/api/admin/emails", 200, "The admin sees the emails sent", None, admin_token, "admin", "meera@mentor.test")
-    assert len(body["emails"]) == 2
+    assert len(body["emails"]) == 4  # two when the match was proposed, two when it became active
     assert body["emails"][0]["status"] == "not_configured"  # no Brevo key in the tests
 
 

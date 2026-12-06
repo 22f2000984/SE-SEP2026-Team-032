@@ -18,6 +18,8 @@ const match = computed(() => latestMatchOf(db, me.id));
 const shown = computed(() => match.value && ['proposed', 'active', 'completed'].includes(match.value.status));
 const live = computed(() => match.value && ['active', 'completed'].includes(match.value.status));
 const mentor = computed(() => (shown.value ? db.mentors[match.value.mentorId] : null));
+/* The weekly times the mentor is free, so the student can plan the sessions. */
+const slots = computed(() => (match.value ? db.slots.filter(s => s.mentorId === match.value.mentorId) : []));
 const myFeedback = computed(() => (match.value ? db.feedback.filter(f => f.matchId === match.value.id && f.authorId === me.id) : []));
 const myConcerns = computed(() => db.concerns.filter(c => c.raisedBy === me.id));
 
@@ -63,6 +65,14 @@ async function sendConcern() {
       <p v-if="live"><b>Email:</b> {{ db.users.find(u => u.id === match.mentorId).email }} <template v-if="!API_ON">(also sent to you by email). </template>Write to your mentor to agree session times and how you will talk.</p>
       <p><b>Qualifications:</b> {{ mentor.qualifications }}<br /><b>Topics:</b> {{ topicsText(mentor.topics) }}<br /><b>Experience:</b> {{ mentor.experience }} years</p>
       <p>{{ mentor.bio }}</p>
+      <div>
+        <b>Mentor's available slots</b>
+        <ul class="list" data-test="mentor-slots">
+          <li v-for="s in slots" :key="s.id">{{ s.day }}, {{ s.start }} to {{ s.end }}</li>
+          <li v-if="!slots.length" class="muted">The mentor has not added any slots yet.</li>
+        </ul>
+        <p class="muted">Times are every week. Agree the exact sessions with your mentor.</p>
+      </div>
     </div>
 
     <div v-if="match.status === 'proposed'" class="card">

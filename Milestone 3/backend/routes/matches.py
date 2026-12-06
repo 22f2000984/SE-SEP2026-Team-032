@@ -12,6 +12,7 @@ from services.match_flow import change_status, record_answer
 from services.matching import eligibility_error, recommend, score_pair
 from services.my_matches import my_matches, with_other_person
 from services.notifications import notify
+from services.proposal_emails import email_both_about_proposal
 from services.smart_match import smart_recommend
 
 bp = Blueprint("matches", __name__, url_prefix="/api")
@@ -78,8 +79,9 @@ def save_new_match(student, mentor, notes):
     db.session.flush()  # sends the match to the database so that match.id gets a number
     first_log = MatchStatusLog(match_id=match.id, old_status=None, new_status="proposed", changed_by=g.user.id)
     db.session.add(first_log)
-    notify(mentor.user_id, "A new student match is waiting for your response.", match.id)
-    notify(student.user_id, "A mentor has been proposed for you. Please accept or decline.", match.id)
+    match.student = student  # so the email text can read both profiles
+    match.mentor = mentor
+    email_both_about_proposal(match)  # an email and an in-app notification for each of them
     db.session.commit()
     return match
 

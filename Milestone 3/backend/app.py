@@ -6,12 +6,12 @@ from flask_cors import CORS
 
 from config import Config
 from database import db
-from routes import admin, auth, checkins, feedback, jobs, matches, notifications, profiles, quiz
+from routes import admin, auth, checkins, docs, feedback, jobs, matches, notifications, profiles, quiz
 from seed import seed_basics, seed_demo
 
 
 # A "blueprint" is a group of routes. Each file in the routes folder has one, named bp.
-ROUTE_FILES = [auth, profiles, admin, matches, feedback, checkins, jobs, notifications, quiz]
+ROUTE_FILES = [auth, profiles, admin, matches, feedback, checkins, jobs, notifications, quiz, docs]
 
 
 def create_app(config=Config):

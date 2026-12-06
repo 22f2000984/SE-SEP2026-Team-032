@@ -16,7 +16,7 @@ python app.py                     # http://localhost:5001
 
 The first start creates `instance/mentor_connect.db`, the eight topics and one admin account
 (`admin@client.test` / `demo123`). Students and mentors register through `POST /api/auth/register`.
-Open `swagger.yaml` in https://editor.swagger.io to read the API.
+Open `swagger.yaml` in https://editor.swagger.io to read the API, or start the server and open http://localhost:5001/api/docs (on the live site: `/api/docs`) to read it and try every call.
 
 ## Run the tests
 

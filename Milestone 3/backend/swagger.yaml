@@ -28,6 +28,8 @@ info:
     **User stories.** Each operation lists the Milestone 1 user stories it implements under `x-user-stories`.
     Integrated APIs: OpenAI (Smart Match scoring, Pulse review) and Brevo (emails). Both are optional: without their keys the platform uses simple rules and records emails in the email log.
 servers:
+  - url: /
+    description: This server (use it when you open this page from /api/docs)
   - url: http://localhost:5001
     description: Local development server
 tags:

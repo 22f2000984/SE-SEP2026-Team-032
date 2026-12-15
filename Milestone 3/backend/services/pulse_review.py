@@ -2,6 +2,7 @@
 It only flags. It never changes a match. The rules always run; the AI (if switched on) can only make the verdict worse, never better."""
 from constants import LOW_RATING, VERDICTS, WORRYING_WORDS
 from services.ai import ask_json
+from services.ai_schemas import PulseAnswer, check_answer
 
 AI_INSTRUCTIONS = (
     "You review one weekly check-in about a mentoring relationship between a student and a mentor. "
@@ -45,7 +46,8 @@ def rule_review(rating, comment):
 def ask_ai_about(checkin):
     question = {"rating": checkin.rating, "comment": checkin.comment, "week": checkin.week,
                 "written_by": checkin.by_role}
-    return ask_json(AI_INSTRUCTIONS, question)
+    answer = ask_json(AI_INSTRUCTIONS, question)
+    return check_answer(PulseAnswer, answer)  # pydantic: a PulseAnswer, or None when the shape is wrong
 
 
 def review_check_in(checkin):
@@ -60,15 +62,13 @@ def review_check_in(checkin):
 
     # step 2: the AI, if it is on. It may only raise the level, never lower it.
     answer = ask_ai_about(checkin)
-    if answer is not None and answer.get("verdict") in VERDICTS:
-        ai_level = VERDICTS.index(answer["verdict"])  # index() gives the position in the list: 0, 1 or 2
+    if answer is not None:
+        ai_level = VERDICTS.index(answer.verdict)  # index() gives the position in the list: 0, 1 or 2
         if ai_level >= level:
             level = ai_level
             source = "ai"
-            ai_reason = answer.get("reason")
-            if ai_reason:
-                reason = str(ai_reason)
-            reason = reason[:300]  # keep at most 300 characters
+            if answer.reason:
+                reason = answer.reason
 
     # step 3: save the result
     checkin.review_verdict = VERDICTS[level]

@@ -1,0 +1,101 @@
+{
+ "issues": [
+  {
+   "number": 6,
+   "state": "OPEN",
+   "title": "[Docs] Update Milestone 4 report, README and Swagger numbers for Sprint 2"
+  },
+  {
+   "number": 5,
+   "state": "OPEN",
+   "title": "[Backend/DevOps] Connect backend to Supabase, add OpenAI and Brevo keys, enable reminder cron"
+  },
+  {
+   "number": 4,
+   "state": "CLOSED",
+   "title": "[Frontend] Admin Pulse queue, Smart Match recommendations and email log screens"
+  },
+  {
+   "number": 3,
+   "state": "CLOSED",
+   "title": "[Frontend] Check-in screens for students and mentors using the live Pulse APIs"
+  },
+  {
+   "number": 2,
+   "state": "CLOSED",
+   "title": "[Frontend] Fix 4 failing Vitest tests after student request and feedback wiring"
+  }
+ ],
+ "pulls": [
+  {
+   "number": 19,
+   "state": "MERGED",
+   "title": "Update m4 report"
+  },
+  {
+   "number": 18,
+   "state": "MERGED",
+   "title": "Show the Check-ins and Pulse links in the menu when the backend is on"
+  },
+  {
+   "number": 17,
+   "state": "MERGED",
+   "title": "Proposal email slots busy"
+  },
+  {
+   "number": 16,
+   "state": "CLOSED",
+   "title": "Integration"
+  },
+  {
+   "number": 15,
+   "state": "MERGED",
+   "title": "Make the app faster"
+  },
+  {
+   "number": 14,
+   "state": "MERGED",
+   "title": "Fix the database start with Supabase addresses"
+  },
+  {
+   "number": 13,
+   "state": "MERGED",
+   "title": "Integration"
+  },
+  {
+   "number": 12,
+   "state": "MERGED",
+   "title": "Backend: rewrite the Python so a beginner can read it"
+  },
+  {
+   "number": 11,
+   "state": "MERGED",
+   "title": "Milestone 4: level quiz, remaining screens, setup guide and report"
+  },
+  {
+   "number": 10,
+   "state": "MERGED",
+   "title": "Milestone 4 / Sprint 2: check-ins, Smart Match, feedback, emails, live admin screens"
+  },
+  {
+   "number": 9,
+   "state": "MERGED",
+   "title": "Admin Pulse queue, Smart Match and email log screens (issue #4)"
+  },
+  {
+   "number": 8,
+   "state": "MERGED",
+   "title": "Live check-in screens for students and mentors (issue #3)"
+  },
+  {
+   "number": 7,
+   "state": "MERGED",
+   "title": "Fix 4 failing Vitest tests (issue #2)"
+  },
+  {
+   "number": 1,
+   "state": "MERGED",
+   "title": "Integration"
+  }
+ ]
+}

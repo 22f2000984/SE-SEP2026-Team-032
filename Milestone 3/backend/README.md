@@ -21,7 +21,7 @@ Open `swagger.yaml` in https://editor.swagger.io to read the API, or start the s
 ## Run the tests
 
 ```bash
-pytest -v                         # 151 tests; each test uses its own in-memory database (no keys needed)
+pytest -v                         # 160 tests; each test uses its own in-memory database (no keys needed)
 ```
 
 After a run, `tests/test_cases.md` holds the test-case table (API, inputs, expected output, actual output, result).
@@ -63,7 +63,7 @@ Python ideas you will meet:
 | `services/` | The logic: `matching`, `profiles`, `match_flow`, `notifications` |
 | | `checkins`, `pulse_review`, `reminders` (Mentorship Pulse) |
 | | `my_matches` (what a student or mentor may see) |
-| | `smart_match`, `ai` (OpenAI), `emailer` (Brevo), `readiness`, `analytics` |
+| | `smart_match`, `ai` (OpenAI), `ai_schemas` (pydantic checks of the AI answers), `emailer` (Brevo), `readiness`, `analytics` |
 | `seed.py` | Topics and the admin account, and optional sample people (`LOAD_DEMO_DATA=1`) |
 | `swagger.yaml` | The API description with user-story mapping and errors |
 | `tests/` | pytest tests |

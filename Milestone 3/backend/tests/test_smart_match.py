@@ -40,3 +40,12 @@ def test_smart_recommendations_checks(client, admin_token):
     check(client, "GET", "/api/admin/students/999/smart-recommendations", 404, "An unknown student gives 404", None, admin_token, "admin")
     check(client, "GET", f"/api/admin/students/{student_id}/smart-recommendations?limit=0", 400, "limit 0 is rejected", None, admin_token, "admin")
     check(client, "GET", f"/api/admin/students/{student_id}/smart-recommendations", 403, "A student cannot use Smart Match", None, student_token, "student")
+
+
+def test_ai_answer_with_a_wrong_type_is_ignored(client, admin_token, monkeypatch):
+    """A fit written as a word fails the pydantic check, so the rules score the mentors instead."""
+    _, student_id = make_student(client)
+    _, mentor_id = make_mentor(client, admin_token)
+    monkeypatch.setattr("services.smart_match.ask_json", lambda instructions, data: {"results": [{"mentor_id": mentor_id, "fit": "very high", "reason": "x"}]})
+    body = client.get(f"/api/admin/students/{student_id}/smart-recommendations", headers=auth(admin_token)).get_json()
+    assert body["source"] == "rules"

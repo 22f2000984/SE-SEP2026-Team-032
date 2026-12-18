@@ -6,6 +6,7 @@ import re
 from constants import SMART_MAX_KEYWORDS, SMART_RULE_WEIGHT, SMART_TEXT_WEIGHT
 from models import MentorProfile, names_of
 from services.ai import ask_json
+from services.ai_schemas import SmartMatchAnswer, check_answer
 from services.matching import eligibility_error, get_score, open_match_pairs, score_pair
 
 # Very common words. They say nothing about what a person needs, so we ignore them.
@@ -90,22 +91,6 @@ def mentor_for_ai(mentor):
             "qualifications": mentor.qualifications, "topics": names_of(mentor.topics)}
 
 
-def read_ai_result(item):
-    """Checks one result from the AI. Returns (mentor_id, fit, reason), or None if it is not usable."""
-    if not isinstance(item, dict):
-        return None
-    mentor_id = item.get("mentor_id")
-    fit = item.get("fit")
-    if not isinstance(mentor_id, int):
-        return None
-    if isinstance(fit, bool) or not isinstance(fit, (int, float)):  # int or float means "a number"
-        return None
-    fit = round(fit)
-    fit = max(0, min(100, fit))  # force the number to stay between 0 and 100
-    reason = str(item.get("reason") or "")[:300]
-    return mentor_id, fit, reason
-
-
 def ai_fits(student, mentors):
     """Asks the AI once for all mentors.
     Returns {mentor_id: {"fit": ..., "reason": ...}}. The dictionary is empty when the AI is off or failed."""
@@ -115,13 +100,11 @@ def ai_fits(student, mentors):
     answer = ask_json(AI_INSTRUCTIONS, {"student": student_for_ai(student), "mentors": mentor_list})
 
     fits = {}
-    if answer is None or not isinstance(answer.get("results"), list):
+    checked = check_answer(SmartMatchAnswer, answer)  # pydantic: the answer must have the shape we asked for
+    if checked is None:
         return fits
-    for item in answer["results"]:
-        result = read_ai_result(item)
-        if result is not None:
-            mentor_id, fit, reason = result
-            fits[mentor_id] = {"fit": fit, "reason": reason}
+    for item in checked.results:
+        fits[item.mentor_id] = {"fit": item.fit, "reason": item.reason}
     return fits
 
 

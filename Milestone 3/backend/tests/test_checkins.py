@@ -131,3 +131,14 @@ def test_ai_can_raise_the_verdict_but_not_lower_it(client, admin_token, monkeypa
     monkeypatch.setattr("services.pulse_review.ask_json", lambda instructions, data: {"verdict": "on track", "reason": "Fine."})
     body = client.post(f"/api/checkins/{second['checkin_id']}/answer", json={"rating": 1, "comment": "bad"}, headers=auth(student_token)).get_json()
     assert body["checkin"]["review"]["verdict"] == "needs attention"  # the rule keeps it high even if the AI says fine
+
+
+def test_ai_answer_with_an_unknown_verdict_is_ignored(client, admin_token, monkeypatch):
+    """The pydantic check refuses a verdict that is not on our list, so the rules decide alone."""
+    student_token, _, _ = active_match(client, admin_token)
+    set_due(1)
+    first = my_first(client, student_token)[0]
+    monkeypatch.setattr("services.pulse_review.ask_json", lambda instructions, data: {"verdict": "catastrophic", "reason": "Run!"})
+    body = client.post(f"/api/checkins/{first['checkin_id']}/answer", json={"rating": 5, "comment": "all good"}, headers=auth(student_token)).get_json()
+    assert body["checkin"]["review"]["verdict"] == "on track"
+    assert body["checkin"]["review"]["source"] == "rules"
